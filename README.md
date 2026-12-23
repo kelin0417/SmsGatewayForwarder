@@ -62,7 +62,7 @@ Content-Type: application/json
 
 ## 构建
 
-仓库自带 GitHub Actions：push 到 `main` 会构建 9 个 debug APK 并上传 artifact；推送 `v*` tag 会构建签名 release APK、生成包含所有 APK 与校验和的 ZIP，并发布 GitHub Release。
+仓库自带 GitHub Actions：push 到 `main` 会构建 9 个可安装的 debug APK 并上传 artifact；推送 `v*` tag 会生成包含所有 APK 与校验和的 ZIP，并发布 GitHub 预发布版本。预发布 APK 使用 Android debug 签名，不是专用生产签名密钥签发的正式版。
 
 本地构建：
 
@@ -70,7 +70,7 @@ Content-Type: application/json
 gradle assembleDebug
 ```
 
-发布时使用 JDK 17、Android SDK 34 和 `gradle assembleRelease`。仓库不会保存签名密钥；Release 工作流需要 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS` 和 `ANDROID_KEY_PASSWORD` 四个 Actions Secrets。`app/libs/api-82.jar` 是 Xposed API，`compileOnly` 使用，不进 APK。
+构建使用 JDK 17、Android SDK 34 和 `gradle assembleDebug`。仓库不包含发布签名密钥；当前公开预发布包由 Android 默认 debug key 签名，适合安装测试。`app/libs/api-82.jar` 是 Xposed API，`compileOnly` 使用，不进 APK。
 
 Android API flavor 与设备标签会组合生成以下 APK 名称：`android6`/`android10`/`android13` × `universal`/`xiaomi`/`oneplus`。选择满足最低 API 的一个版本即可；同一品牌标签的代码行为相同，不要将标签理解为厂商 ROM 兼容性认证。
 
