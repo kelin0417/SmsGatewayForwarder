@@ -106,7 +106,7 @@ androidComponents {
     onVariants(selector().all()) { variant ->
         variant.outputs.each { output ->
             output.outputFileName.set(
-                    "SmsGatewayForwarder-${variant.name}-${variant.buildType}-v${android.defaultConfig.versionName}.apk")
+                    "SmsGatewayForwarder-${variant.name}-v${android.defaultConfig.versionName}.apk")
         }
     }
 }
