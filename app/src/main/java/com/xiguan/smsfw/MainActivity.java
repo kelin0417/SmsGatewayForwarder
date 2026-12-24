@@ -161,8 +161,8 @@ public class MainActivity extends Activity {
         TextView format = new TextView(this);
         format.setTextSize(13f);
         format.setText("POST 用户填写的地址\n"
-                + "Content-Type: application/json\n"
-                + "Body: {\"title\":\"...\",\"body\":\"...\"}");
+                + "通用 Webhook: {\"title\":\"...\",\"body\":\"...\"}\n"
+                + "企业微信群机器人地址会自动使用 text 消息格式；地址里的 key 已是鉴权信息，不需要额外填写密钥。");
         root.addView(format, matchWrap());
 
         root.addView(label("安装与排查"));

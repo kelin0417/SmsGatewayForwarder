@@ -75,9 +75,9 @@ jobs:
 
             | Android 标签 | 最低版本 | 通用包名变体 | 小米包名变体 | 一加包名变体 |
             |---|---|---|---|---|
-            | `android6` | Android 6 / API 23 | `ZhiXinTong-android6UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android6XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android6OneplusDebug-v1.1.0.apk` |
-            | `android10` | Android 10 / API 29 | `ZhiXinTong-android10UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android10XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android10OneplusDebug-v1.1.0.apk` |
-            | `android13` | Android 13 / API 33 | `ZhiXinTong-android13UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android13XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android13OneplusDebug-v1.1.0.apk` |
+            | `android6` | Android 6 / API 23 | `ZhiXinTong-android6UniversalDebug-${{ github.ref_name }}.apk` | `ZhiXinTong-android6XiaomiDebug-${{ github.ref_name }}.apk` | `ZhiXinTong-android6OneplusDebug-${{ github.ref_name }}.apk` |
+            | `android10` | Android 10 / API 29 | `ZhiXinTong-android10UniversalDebug-${{ github.ref_name }}.apk` | `ZhiXinTong-android10XiaomiDebug-${{ github.ref_name }}.apk` | `ZhiXinTong-android10OneplusDebug-${{ github.ref_name }}.apk` |
+            | `android13` | Android 13 / API 33 | `ZhiXinTong-android13UniversalDebug-${{ github.ref_name }}.apk` | `ZhiXinTong-android13XiaomiDebug-${{ github.ref_name }}.apk` | `ZhiXinTong-android13OneplusDebug-${{ github.ref_name }}.apk` |
 
             - `android6 / API 23`：适合 Android 6+ 的设备；小米 5X（Android 8 / API 26）优先选择此组。
             - `android10 / API 29`：适合 Android 10 至 Android 12。
