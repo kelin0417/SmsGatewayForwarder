@@ -7,7 +7,7 @@ import android.provider.Telephony;
 import android.telephony.SmsMessage;
 
 import com.xiguan.smsfw.Const;
-import com.xiguan.smsfw.Gateway;
+import com.xiguan.smsfw.Webhook;
 import com.xiguan.smsfw.Settings;
 import com.xiguan.smsfw.SmsInfo;
 import com.xiguan.smsfw.XLog;
@@ -267,8 +267,8 @@ public final class SmsHook {
         if (s.sourceEmpty) {
             XLog.w("读到的配置为空：请确认 App 里点过「保存配置」，并在 LSPosed 里重启过作用域。将按默认值继续发送。");
         }
-        if (s.token == null || s.token.trim().isEmpty()) {
-            XLog.w("API Token 为空，网关大概率返回 401。请先在 App 里填入 Token。");
+        if (s.webhook == null || s.webhook.trim().isEmpty()) {
+            XLog.w("Webhook 地址为空，请先在 App 里填写地址。");
         }
         if (s.shouldSkip(info.content)) {
             XLog.i("命中关键词过滤规则，跳过");
@@ -277,11 +277,11 @@ public final class SmsHook {
 
         String title = info.render(s.titleTpl, s.device);
         String body = info.render(s.bodyTpl, s.device);
-        Gateway.Result result = null;
+        Webhook.Result result = null;
         long[] retryDelaysMs = {1000L, 3000L};
         int maxAttempts = s.retryOnFailure ? retryDelaysMs.length + 1 : 1;
         for (int attempt = 0; attempt < maxAttempts; attempt++) {
-            result = Gateway.push(s, title, body);
+            result = Webhook.push(s, title, body);
             if (result.ok || (result.code >= 400 && result.code < 500)) {
                 break;
             }

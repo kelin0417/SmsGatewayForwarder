@@ -17,8 +17,8 @@ import java.util.Map;
 public final class Settings {
 
     public boolean enable = true;
-    public String gateway = Const.DEF_GATEWAY;
-    public String token = Const.DEF_TOKEN;
+    public String webhook = Const.DEF_WEBHOOK;
+    public String webhookSecret = Const.DEF_WEBHOOK_SECRET;
     public String titleTpl = Const.DEF_TITLE_TPL;
     public String bodyTpl = Const.DEF_BODY_TPL;
     public String device = "";
@@ -59,8 +59,8 @@ public final class Settings {
         s.sourceEmpty = all.isEmpty();
 
         s.enable = bool(all, Const.K_ENABLE, s.enable);
-        s.gateway = str(all, Const.K_GATEWAY, s.gateway);
-        s.token = str(all, Const.K_TOKEN, s.token);
+        s.webhook = str(all, Const.K_WEBHOOK, s.webhook);
+        s.webhookSecret = str(all, Const.K_WEBHOOK_SECRET, s.webhookSecret);
         s.titleTpl = str(all, Const.K_TITLE_TPL, s.titleTpl);
         s.bodyTpl = str(all, Const.K_BODY_TPL, s.bodyTpl);
         s.device = str(all, Const.K_DEVICE, s.device);
@@ -72,8 +72,8 @@ public final class Settings {
         s.notifyResult = bool(all, Const.K_NOTIFY_ENABLE, s.notifyResult);
         s.retryOnFailure = bool(all, Const.K_RETRY_ENABLE, s.retryOnFailure);
 
-        if (s.gateway.trim().isEmpty()) {
-            s.gateway = Const.DEF_GATEWAY;
+        if (s.webhook.trim().isEmpty()) {
+            s.webhook = Const.DEF_WEBHOOK;
         }
         return s;
     }

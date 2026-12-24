@@ -5,19 +5,16 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.net.URLEncoder;
 
 /**
- * cmcc-message-gateway 的 HTTP 客户端。
+ * 通用 Webhook HTTP 客户端。
  * <p>
- * 网关路由：{@code POST /push}，JSON body {@code {"title":"...","body":"..."}}；
- * 鉴权支持 {@code Authorization: Bearer}、{@code X-API-Key}、
- * {@code ?token=}、{@code ?key=}，这里用最简单的 {@code ?token=}。
- * 另外还有 {@code GET /health} 可用于连通性自检。
+ * POST 用户填写的完整 URL，JSON body 为 {@code {"title":"...","body":"..."}}；
+ * 可选密钥通过 Authorization: Bearer 和 X-Webhook-Secret 两个标准请求头发送。
  * <p>
  * 只用 JDK 自带的 HttpURLConnection，不引入 OkHttp / Retrofit，减少依赖与体积。
  */
-public final class Gateway {
+public final class Webhook {
 
     public static final class Result {
         public final boolean ok;
@@ -39,13 +36,16 @@ public final class Gateway {
         }
     }
 
-    private Gateway() {
+    private Webhook() {
     }
 
     public static Result push(Settings s, String title, String body) {
         HttpURLConnection conn = null;
         try {
-            String url = buildPushUrl(s.gateway, s.token);
+            String url = normalizeWebhook(s.webhook);
+            if (url.isEmpty()) {
+                return new Result(false, -1, "Webhook 地址为空");
+            }
             byte[] payload = buildJson(title, body).getBytes("UTF-8");
 
             conn = (HttpURLConnection) new URL(url).openConnection();
@@ -56,8 +56,9 @@ public final class Gateway {
             conn.setUseCaches(false);
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             conn.setRequestProperty("Accept", "application/json");
-            if (s.token != null && !s.token.trim().isEmpty()) {
-                conn.setRequestProperty("Authorization", "Bearer " + s.token.trim());
+            if (s.webhookSecret != null && !s.webhookSecret.trim().isEmpty()) {
+                conn.setRequestProperty("Authorization", "Bearer " + s.webhookSecret.trim());
+                conn.setRequestProperty("X-Webhook-Secret", s.webhookSecret.trim());
             }
 
             OutputStream os = conn.getOutputStream();
@@ -84,36 +85,12 @@ public final class Gateway {
         }
     }
 
-    /** 连通性检查：GET {base}/health */
-    public static Result health(Settings s) {
-        HttpURLConnection conn = null;
-        try {
-            String base = normalizeBase(s.gateway);
-            conn = (HttpURLConnection) new URL(base + "/health").openConnection();
-            conn.setRequestMethod("GET");
-            conn.setConnectTimeout(s.timeoutMs);
-            conn.setReadTimeout(s.timeoutMs);
-            int code = conn.getResponseCode();
-            String resp = readAll(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
-            return new Result(code >= 200 && code < 300, code, resp);
-        } catch (Throwable t) {
-            return new Result(false, -1, t.getClass().getSimpleName() + ": " + t.getMessage());
-        } finally {
-            if (conn != null) {
-                try {
-                    conn.disconnect();
-                } catch (Throwable ignored) {
-                }
-            }
-        }
-    }
-
     /* ---------------- 内部工具 ---------------- */
 
-    static String normalizeBase(String gateway) {
-        String b = gateway == null ? "" : gateway.trim();
+    static String normalizeWebhook(String webhook) {
+        String b = webhook == null ? "" : webhook.trim();
         if (b.isEmpty()) {
-            b = Const.DEF_GATEWAY;
+            return "";
         }
         if (!b.startsWith("http://") && !b.startsWith("https://")) {
             b = "https://" + b;
@@ -121,20 +98,7 @@ public final class Gateway {
         while (b.endsWith("/")) {
             b = b.substring(0, b.length() - 1);
         }
-        // 用户可能已经把 /push 写进地址里
-        if (b.endsWith("/push")) {
-            b = b.substring(0, b.length() - "/push".length());
-        }
         return b;
-    }
-
-    static String buildPushUrl(String gateway, String token) throws Exception {
-        String url = normalizeBase(gateway) + "/push";
-        String t = token == null ? "" : token.trim();
-        if (!t.isEmpty()) {
-            url = url + "?token=" + URLEncoder.encode(t, "UTF-8");
-        }
-        return url;
     }
 
     static String buildJson(String title, String body) {

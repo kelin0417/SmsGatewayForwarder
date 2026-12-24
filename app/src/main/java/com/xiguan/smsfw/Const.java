@@ -15,19 +15,19 @@ public final class Const {
      *  LSPosed 的 xposedsharedprefs 机制只认这个默认文件名。 */
     public static final String PREFS_NAME = PKG + "_preferences";
 
-    /** cmcc-message-gateway 默认地址（Cloudflare Workers） */
-    public static final String DEF_GATEWAY = "https://cmcc-message-gateway.hello-web.workers.dev";
+    /** 用户在设置页填写的通用 Webhook 地址 */
+    public static final String DEF_WEBHOOK = "";
 
-    /** 默认 API Token：故意留空，Token 属于密钥，不写进代码/仓库，装好后在界面里填一次 */
-    public static final String DEF_TOKEN = "";
+    /** 可选密钥；只保存在应用私有配置中，不写入仓库或日志 */
+    public static final String DEF_WEBHOOK_SECRET = "";
 
     public static final String DEF_TITLE_TPL = "短信 · {sender}";
     public static final String DEF_BODY_TPL = "{content}\n时间: {time}\n卡槽: {slot}";
 
     /* ---------- 配置项 key ---------- */
     public static final String K_ENABLE = "fw_enable";
-    public static final String K_GATEWAY = "fw_gateway";
-    public static final String K_TOKEN = "fw_token";
+    public static final String K_WEBHOOK = "fw_webhook";
+    public static final String K_WEBHOOK_SECRET = "fw_webhook_secret";
     public static final String K_TITLE_TPL = "fw_title_tpl";
     public static final String K_BODY_TPL = "fw_body_tpl";
     public static final String K_DEVICE = "fw_device";
@@ -50,5 +50,5 @@ public final class Const {
     public static final String NOTIFICATION_CHANNEL_ID = "forward_status";
 
     /* ---------- 日志 tag ---------- */
-    public static final String TAG = "SmsFwGateway";
+    public static final String TAG = "SmsFwWebhook";
 }

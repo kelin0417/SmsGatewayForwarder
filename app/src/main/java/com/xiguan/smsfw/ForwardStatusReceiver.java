@@ -55,8 +55,8 @@ public final class ForwardStatusReceiver extends BroadcastReceiver {
                 context, 0, openApp, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String title = success ? "短信转发成功" : "短信转发失败";
         String message = success
-                ? "短信已发送到转发网关"
-                : httpCode > 0 ? "网关响应 HTTP " + httpCode : "网络连接失败，请查看 LSPosed 日志";
+                ? "短信已发送到 Webhook"
+                : httpCode > 0 ? "Webhook 响应 HTTP " + httpCode : "网络连接失败，请查看 LSPosed 日志";
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(context, Const.NOTIFICATION_CHANNEL_ID)
                 : new Notification.Builder(context);

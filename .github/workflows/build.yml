@@ -46,12 +46,12 @@ jobs:
           find app/build/outputs/apk -type f -name '*.apk' -exec cp {} out/ \;
           test "$(find out -maxdepth 1 -name '*.apk' | wc -l)" -eq 9
           (cd out && sha256sum *.apk > SHA256SUMS.txt)
-          zip -j "out/SmsGatewayForwarder-${GITHUB_REF_NAME}.zip" out/*.apk out/SHA256SUMS.txt
+          zip -j "out/ZhiXinTong-${GITHUB_REF_NAME}.zip" out/*.apk out/SHA256SUMS.txt
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SmsGatewayForwarder-${{ github.ref_name }}
+          name: ZhiXinTong-${{ github.ref_name }}
           path: out/*
           if-no-files-found: error
           retention-days: 30
@@ -60,7 +60,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          name: SmsGatewayForwarder ${{ github.ref_name }} (preview)
+          name: ZhiXinTong ${{ github.ref_name }} (preview)
           generate_release_notes: true
           prerelease: true
           body: |
