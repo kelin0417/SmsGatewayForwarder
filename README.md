@@ -9,6 +9,26 @@
 - 编译目标：Android API 34
 - 小米 5X（Android 8 / API 26）：请安装通用或小米标签的 `android6` APK
 - 包名：通用 `com.xiguan.smsfw`，小米标签 `com.xiguan.smsfw.xiaomi`
+- 一加标签包名：`com.xiguan.smsfw.oneplus`
+
+## APK 版本说明
+
+| Android 标签 | 最低 Android / API | 通用包名 | 小米包名 | 一加包名 |
+|---|---|---|---|---|
+| `android6` | Android 6 / API 23 | `ZhiXinTong-android6UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android6XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android6OneplusDebug-v1.1.0.apk` |
+| `android10` | Android 10 / API 29 | `ZhiXinTong-android10UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android10XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android10OneplusDebug-v1.1.0.apk` |
+| `android13` | Android 13 / API 33 | `ZhiXinTong-android13UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android13XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android13OneplusDebug-v1.1.0.apk` |
+
+三组兼容范围和对应包名：
+
+- `android6`：最低 API 23，适合较旧的 Android 设备；小米 5X 可优先选择同包名的通用或小米版本。
+- `android10`：最低 API 29，适合 Android 10 至 Android 12 设备。
+- `android13`：最低 API 33，适合 Android 13 至较新设备。
+- `universal`：通用包名，不区分厂商。
+- `xiaomi`：独立包名，便于与通用或一加版本并行安装、排查配置。
+- `oneplus`：独立包名，便于与通用或小米版本并行安装、排查配置。
+
+厂商标签仅用于区分 APK 和包名，不代表已经完成对应 ROM 的兼容性认证；短信 Hook 实现本身相同。
 
 ## 功能
 

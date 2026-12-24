@@ -60,11 +60,30 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          name: ZhiXinTong ${{ github.ref_name }} (preview)
+          name: 织信通 ZhiXinTong ${{ github.ref_name }}（测试版）
           generate_release_notes: true
           prerelease: true
           body: |
-            Preview package: APK files use Android's debug signing key so they can be installed for testing. They are not signed with a dedicated production release key.
+            ## 中文说明
 
-            Xiaomi/OnePlus APK labels only distinguish package variants; no physical-device compatibility certification is implied. Check the README for Android API minimums and LSPosed setup.
+            本版本共提供 **9 个不同变体的 APK**，覆盖兼容性要求和独立包名：
+
+            | Android 标签 | 最低版本 | 通用包名变体 | 小米包名变体 | 一加包名变体 |
+            |---|---|---|---|---|
+            | `android6` | Android 6 / API 23 | `ZhiXinTong-android6UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android6XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android6OneplusDebug-v1.1.0.apk` |
+            | `android10` | Android 10 / API 29 | `ZhiXinTong-android10UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android10XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android10OneplusDebug-v1.1.0.apk` |
+            | `android13` | Android 13 / API 33 | `ZhiXinTong-android13UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android13XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android13OneplusDebug-v1.1.0.apk` |
+
+            - `android6 / API 23`：适合 Android 6+ 的设备；小米 5X（Android 8 / API 26）优先选择此组。
+            - `android10 / API 29`：适合 Android 10 至 Android 12。
+            - `android13 / API 33`：适合 Android 13及更新版本。
+            - `universal`：通用包名 `com.xiguan.smsfw`。
+            - `xiaomi`：小米标签包名 `com.xiguan.smsfw.xiaomi`。
+            - `oneplus`：一加标签包名 `com.xiguan.smsfw.oneplus`。
+
+            厂商标签只用于区分安装包和包名，不代表已完成对应 ROM 的实机兼容认证。三种标签使用相同短信 Hook 和 Webhook 转发逻辑。
+
+            所有 APK 均使用 Android Debug 签名，供测试安装，不是专用正式签名。ZIP 包含全部 9 个 APK 和 `SHA256SUMS.txt` 校验文件。
+
+            安装后请在 LSPosed 中启用模块，并勾选 `com.android.phone`；部分 ROM 同时需要勾选 `com.android.services.telephony`，然后重启电话进程或手机。
           files: out/*
