@@ -37,6 +37,11 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Create safe artifact name
+        id: artifact-name
+        shell: bash
+        run: echo "value=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_OUTPUT"
+
       - name: Build installable preview variants
         run: gradle assembleDebug --no-daemon
 
@@ -46,12 +51,12 @@ jobs:
           find app/build/outputs/apk -type f -name '*.apk' -exec cp {} out/ \;
           test "$(find out -maxdepth 1 -name '*.apk' | wc -l)" -eq 9
           (cd out && sha256sum *.apk > SHA256SUMS.txt)
-          zip -j "out/ZhiXinTong-${GITHUB_REF_NAME}.zip" out/*.apk out/SHA256SUMS.txt
+          zip -j "out/ZhiXinTong-${{ steps.artifact-name.outputs.value }}.zip" out/*.apk out/SHA256SUMS.txt
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ZhiXinTong-${{ github.ref_name }}
+          name: ZhiXinTong-${{ steps.artifact-name.outputs.value }}
           path: out/*
           if-no-files-found: error
           retention-days: 30
