@@ -217,18 +217,19 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(tokenRow, matchWrap());
 
-        root.addView(label("iLink 用户 ID（扫码绑定成功后自动填入）"));
+        root.addView(label("iLink 用户 ID（官方扫码绑定接入后可自动填入）"));
         etIlinkUserId = field("", false);
         root.addView(etIlinkUserId, matchWrap());
 
-        root.addView(label("通道标题模板"));
+        root.addView(label("通道标题模板（通道接入后生效）"));
         etChannelTitle = field(Const.DEF_TITLE_TPL, false);
         root.addView(etChannelTitle, matchWrap());
 
         root.addView(label("微信 ClawBot 绑定"));
         TextView bindingInfo = new TextView(this);
-        bindingInfo.setText("点击按钮生成二维码，在微信「我 > 设置 > 插件 > 微信 ClawBot」中扫码接入。"
-                + "仅灰度账号可绑定；仅支持个人单聊，主动消息约 7 条/5 分钟。");
+        bindingInfo.setText("官方配对接口尚未接入，当前版本不能生成绑定二维码。接入后可在微信"
+                + "「我 > 设置 > 插件 > 微信 ClawBot」中扫码；仅灰度账号可绑定，仅支持个人单聊，"
+                + "主动消息约 7 条/5 分钟。");
         bindingInfo.setTextSize(13f);
         root.addView(bindingInfo, matchWrap());
         Button btnBind = new Button(this);
