@@ -6,11 +6,13 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
+import org.json.JSONObject;
+
 /**
- * 通用 Webhook HTTP 客户端。
+ * Webhook HTTP 客户端，支持通用 JSON Webhook 和企业微信群机器人。
  * <p>
- * POST 用户填写的完整 URL，JSON body 为 {@code {"title":"...","body":"..."}}；
- * 可选密钥通过 Authorization: Bearer 和 X-Webhook-Secret 两个标准请求头发送。
+ * 通用地址使用 {@code {"title":"...","body":"..."}}；企业微信机器人使用其要求的文本消息格式。
+ * 通用地址的可选密钥通过 Authorization: Bearer 和 X-Webhook-Secret 请求头发送。
  * <p>
  * 只用 JDK 自带的 HttpURLConnection，不引入 OkHttp / Retrofit，减少依赖与体积。
  */
@@ -46,7 +48,9 @@ public final class Webhook {
             if (url.isEmpty()) {
                 return new Result(false, -1, "Webhook 地址为空");
             }
-            byte[] payload = buildJson(title, body).getBytes("UTF-8");
+            boolean weCom = isWeComWebhook(url);
+            byte[] payload = (weCom ? buildWeComJson(title, body) : buildJson(title, body))
+                    .getBytes("UTF-8");
 
             conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setRequestMethod("POST");
@@ -56,7 +60,7 @@ public final class Webhook {
             conn.setUseCaches(false);
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             conn.setRequestProperty("Accept", "application/json");
-            if (s.webhookSecret != null && !s.webhookSecret.trim().isEmpty()) {
+            if (!weCom && s.webhookSecret != null && !s.webhookSecret.trim().isEmpty()) {
                 conn.setRequestProperty("Authorization", "Bearer " + s.webhookSecret.trim());
                 conn.setRequestProperty("X-Webhook-Secret", s.webhookSecret.trim());
             }
@@ -70,6 +74,13 @@ public final class Webhook {
             InputStream is = (code >= 400) ? conn.getErrorStream() : conn.getInputStream();
             String resp = readAll(is);
             boolean ok = code >= 200 && code < 300;
+            if (ok && weCom) {
+                try {
+                    ok = new JSONObject(resp).optInt("errcode", -1) == 0;
+                } catch (Exception e) {
+                    ok = false;
+                }
+            }
             XLog.i("推送 " + (ok ? "成功" : "失败") + " HTTP " + code + " -> " + trim(resp, 300));
             return new Result(ok, code, resp);
         } catch (Throwable t) {
@@ -101,8 +112,23 @@ public final class Webhook {
         return b;
     }
 
+    static boolean isWeComWebhook(String webhook) {
+        try {
+            URL url = new URL(webhook);
+            return "qyapi.weixin.qq.com".equalsIgnoreCase(url.getHost())
+                    && "/cgi-bin/webhook/send".equals(url.getPath());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     static String buildJson(String title, String body) {
         return "{\"title\":\"" + escape(title) + "\",\"body\":\"" + escape(body) + "\"}";
+    }
+
+    static String buildWeComJson(String title, String body) {
+        String content = title == null || title.isEmpty() ? body : title + "\n" + body;
+        return "{\"msgtype\":\"text\",\"text\":{\"content\":\"" + escape(content) + "\"}}";
     }
 
     static String escape(String s) {

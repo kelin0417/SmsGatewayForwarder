@@ -2,6 +2,8 @@
 
 织信通是一个面向 LSPosed 环境的 Android 短信 Webhook 转发模块。收到系统短信后，将发送号码、短信内容、接收时间和卡槽整理为 JSON，通过用户填写的完整 Webhook 地址以 HTTP POST 推送。
 
+支持通用 `title/body` JSON Webhook，也支持企业微信群机器人 Webhook；识别到企业微信地址时会自动转换为机器人要求的 `text` 消息格式，并检查响应中的 `errcode`。
+
 ## 当前版本
 
 - 软件名称：织信通（ZhiXinTong）
@@ -15,9 +17,9 @@
 
 | Android 标签 | 最低 Android / API | 通用包名 | 小米包名 | 一加包名 |
 |---|---|---|---|---|
-| `android6` | Android 6 / API 23 | `ZhiXinTong-android6UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android6XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android6OneplusDebug-v1.1.0.apk` |
-| `android10` | Android 10 / API 29 | `ZhiXinTong-android10UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android10XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android10OneplusDebug-v1.1.0.apk` |
-| `android13` | Android 13 / API 33 | `ZhiXinTong-android13UniversalDebug-v1.1.0.apk` | `ZhiXinTong-android13XiaomiDebug-v1.1.0.apk` | `ZhiXinTong-android13OneplusDebug-v1.1.0.apk` |
+| `android6` | Android 6 / API 23 | `ZhiXinTong-android6UniversalDebug-v1.1.1.apk` | `ZhiXinTong-android6XiaomiDebug-v1.1.1.apk` | `ZhiXinTong-android6OneplusDebug-v1.1.1.apk` |
+| `android10` | Android 10 / API 29 | `ZhiXinTong-android10UniversalDebug-v1.1.1.apk` | `ZhiXinTong-android10XiaomiDebug-v1.1.1.apk` | `ZhiXinTong-android10OneplusDebug-v1.1.1.apk` |
+| `android13` | Android 13 / API 33 | `ZhiXinTong-android13UniversalDebug-v1.1.1.apk` | `ZhiXinTong-android13XiaomiDebug-v1.1.1.apk` | `ZhiXinTong-android13OneplusDebug-v1.1.1.apk` |
 
 三组兼容范围和对应包名：
 
@@ -42,6 +44,16 @@
 - LSPosed 电话进程日志排查
 
 ## Webhook 请求
+
+企业微信群机器人地址通常为 `https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...`。直接填写企业微信后台生成的完整地址即可；URL 中的 key 是鉴权信息，不要再填写“Webhook 密钥”字段。出于安全考虑，不要公开或分享包含 key 的完整地址。
+
+该地址会发送企业微信要求的文本消息：
+
+```json
+{"msgtype":"text","text":{"content":"短信 · 10086\\n您的短信内容"}}
+```
+
+其他 Webhook 地址仍发送下面的通用格式：
 
 ```http
 POST https://your-endpoint.example/api/sms
