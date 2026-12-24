@@ -29,6 +29,7 @@ public final class Settings {
     /** true = 命中关键词就不转发；false = 只有命中关键词才转发 */
     public boolean filterBlock = true;
     public boolean notifyResult = true;
+    public boolean retryOnFailure = true;
 
     /** 读到的配置是否为空（用于诊断 xposedsharedprefs 是否生效） */
     public boolean sourceEmpty = true;
@@ -69,6 +70,7 @@ public final class Settings {
         s.filterKeywords = str(all, Const.K_FILTER_KEYWORDS, s.filterKeywords);
         s.filterBlock = bool(all, Const.K_FILTER_BLOCK, s.filterBlock);
         s.notifyResult = bool(all, Const.K_NOTIFY_ENABLE, s.notifyResult);
+        s.retryOnFailure = bool(all, Const.K_RETRY_ENABLE, s.retryOnFailure);
 
         if (s.gateway.trim().isEmpty()) {
             s.gateway = Const.DEF_GATEWAY;

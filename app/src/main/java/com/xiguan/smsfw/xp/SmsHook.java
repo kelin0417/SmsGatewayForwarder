@@ -279,12 +279,13 @@ public final class SmsHook {
         String body = info.render(s.bodyTpl, s.device);
         Gateway.Result result = null;
         long[] retryDelaysMs = {1000L, 3000L};
-        for (int attempt = 0; attempt < 3; attempt++) {
+        int maxAttempts = s.retryOnFailure ? retryDelaysMs.length + 1 : 1;
+        for (int attempt = 0; attempt < maxAttempts; attempt++) {
             result = Gateway.push(s, title, body);
             if (result.ok || (result.code >= 400 && result.code < 500)) {
                 break;
             }
-            if (attempt < retryDelaysMs.length) {
+            if (attempt < maxAttempts - 1) {
                 try {
                     Thread.sleep(retryDelaysMs[attempt]);
                 } catch (InterruptedException e) {

@@ -33,6 +33,11 @@ public class MainActivity extends Activity {
     private Switch swFilter;
     private Switch swBlock;
     private Switch swNotify;
+    private Switch swRetry;
+    private EditText etChannelName;
+    private EditText etBotToken;
+    private EditText etIlinkUserId;
+    private EditText etChannelTitle;
     private EditText etGateway;
     private EditText etToken;
     private EditText etTitle;
@@ -42,12 +47,15 @@ public class MainActivity extends Activity {
     private TextView tvResult;
 
     private SharedPreferences sp;
+    private SharedPreferences channelSp;
+    private boolean botTokenVisible;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setTitle(getString(R.string.app_name) + " · " + BuildConfig.FLAVOR);
         sp = getSharedPreferences(Const.PREFS_NAME, Context.MODE_PRIVATE);
+        channelSp = getSharedPreferences(Const.CHANNEL_PREFS_NAME, Context.MODE_PRIVATE);
 
         try {
             buildUi();
@@ -133,6 +141,10 @@ public class MainActivity extends Activity {
         swNotify.setText("显示本机转发成功/失败通知（不显示短信内容）");
         root.addView(swNotify, matchWrap());
 
+        swRetry = new Switch(this);
+        swRetry.setText("临时网络故障自动重试（最多重试 2 次）");
+        root.addView(swRetry, matchWrap());
+
         Button btnSave = new Button(this);
         btnSave.setText("保存配置");
         btnSave.setOnClickListener(v -> {
@@ -184,6 +196,51 @@ public class MainActivity extends Activity {
                 + "· 有「收到短信 PDU」但没有「准备转发」→ 短信解析失败\n"
                 + "· 有「准备转发」但没结果 → 网络/Token 问题");
         root.addView(steps, matchWrap());
+
+        root.addView(sectionTitle("通道配置"));
+        root.addView(label("通道名称"));
+        etChannelName = field("微信 ClawBot", false);
+        root.addView(etChannelName, matchWrap());
+
+        root.addView(label("Bot Token"));
+        LinearLayout tokenRow = new LinearLayout(this);
+        tokenRow.setOrientation(LinearLayout.HORIZONTAL);
+        etBotToken = field("", false);
+        etBotToken.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        tokenRow.addView(etBotToken, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Button btnRevealToken = new Button(this);
+        btnRevealToken.setText("显示");
+        btnRevealToken.setOnClickListener(v -> toggleTokenVisibility(btnRevealToken));
+        tokenRow.addView(btnRevealToken, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(tokenRow, matchWrap());
+
+        root.addView(label("iLink 用户 ID（扫码绑定成功后自动填入）"));
+        etIlinkUserId = field("", false);
+        root.addView(etIlinkUserId, matchWrap());
+
+        root.addView(label("通道标题模板"));
+        etChannelTitle = field(Const.DEF_TITLE_TPL, false);
+        root.addView(etChannelTitle, matchWrap());
+
+        root.addView(label("微信 ClawBot 绑定"));
+        TextView bindingInfo = new TextView(this);
+        bindingInfo.setText("点击按钮生成二维码，在微信「我 > 设置 > 插件 > 微信 ClawBot」中扫码接入。"
+                + "仅灰度账号可绑定；仅支持个人单聊，主动消息约 7 条/5 分钟。");
+        bindingInfo.setTextSize(13f);
+        root.addView(bindingInfo, matchWrap());
+        Button btnBind = new Button(this);
+        btnBind.setText("扫码绑定");
+        btnBind.setOnClickListener(v -> explainBindingUnavailable());
+        root.addView(btnBind, matchWrap());
+
+        root.addView(sectionTitle("渠道订阅"));
+        TextView subscriptionPlaceholder = new TextView(this);
+        subscriptionPlaceholder.setText("渠道订阅配置预留");
+        subscriptionPlaceholder.setTextSize(13f);
+        root.addView(subscriptionPlaceholder, matchWrap());
     }
 
     private TextView title(String text) {
@@ -192,6 +249,30 @@ public class MainActivity extends Activity {
         tv.setTextSize(17f);
         tv.setPadding(0, 0, 0, dp(8));
         return tv;
+    }
+
+    private TextView sectionTitle(String text) {
+        TextView tv = title(text);
+        tv.setPadding(0, dp(20), 0, dp(8));
+        return tv;
+    }
+
+    private void toggleTokenVisibility(Button button) {
+        int selection = etBotToken.getSelectionStart();
+        botTokenVisible = !botTokenVisible;
+        etBotToken.setInputType(InputType.TYPE_CLASS_TEXT
+                | (!botTokenVisible ? InputType.TYPE_TEXT_VARIATION_PASSWORD
+                : InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD));
+        etBotToken.setSelection(Math.max(0, Math.min(selection, etBotToken.length())));
+        button.setText(botTokenVisible ? "隐藏" : "显示");
+    }
+
+    private void explainBindingUnavailable() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("暂不能安全扫码绑定")
+                .setMessage("当前没有可验证的微信官方 ClawBot/iLink 配对接口文档。为避免生成无效二维码或将 Bot Token 发给非官方服务，本版本不会伪造配对码。通道配置仍可保存在本机；获得官方接口文档后再接入扫码和用户 ID 自动回填。")
+                .setPositiveButton("知道了", null)
+                .show();
     }
 
     private TextView label(String text) {
@@ -244,6 +325,7 @@ public class MainActivity extends Activity {
         e.putString(Const.K_FILTER_KEYWORDS, "");
         e.putBoolean(Const.K_FILTER_BLOCK, true);
         e.putBoolean(Const.K_NOTIFY_ENABLE, true);
+        e.putBoolean(Const.K_RETRY_ENABLE, true);
         e.putInt(Const.K_TIMEOUT, 10000);
         e.putBoolean(Const.K_INITED, true);
         e.apply();
@@ -261,6 +343,15 @@ public class MainActivity extends Activity {
         etKeywords.setText(s.filterKeywords);
         swBlock.setChecked(s.filterBlock);
         swNotify.setChecked(s.notifyResult);
+        swRetry.setChecked(s.retryOnFailure);
+        ChannelSettings channel = ChannelSettings.load(channelSp);
+        etChannelName.setText(channel.name);
+        etBotToken.setText(channel.botToken);
+        etIlinkUserId.setText(channel.ilinkUserId);
+        etChannelTitle.setText(channel.titleTemplate);
+        botTokenVisible = false;
+        etBotToken.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
         if (s.token == null || s.token.trim().isEmpty()) {
             tvResult.setText("提示：请先填入网关的 API Token，再点「发送测试消息」。");
@@ -280,9 +371,16 @@ public class MainActivity extends Activity {
             e.putString(Const.K_FILTER_KEYWORDS, etKeywords.getText().toString());
             e.putBoolean(Const.K_FILTER_BLOCK, swBlock.isChecked());
             e.putBoolean(Const.K_NOTIFY_ENABLE, swNotify.isChecked());
+            e.putBoolean(Const.K_RETRY_ENABLE, swRetry.isChecked());
             e.putInt(Const.K_TIMEOUT, 10000);
             e.putBoolean(Const.K_INITED, true);
             e.apply();
+            ChannelSettings channel = ChannelSettings.defaults();
+            channel.name = etChannelName.getText().toString().trim();
+            channel.botToken = etBotToken.getText().toString().trim();
+            channel.ilinkUserId = etIlinkUserId.getText().toString().trim();
+            channel.titleTemplate = etChannelTitle.getText().toString();
+            channel.save(channelSp);
             return true;
         } catch (Throwable t) {
             XLog.e("保存失败", t);

@@ -1,6 +1,6 @@
 # SmsGatewayForwarder
 
-LSPosed 短信转发模块，收到短信后 POST 到 [cmcc-message-gateway](https://cmcc-message-gateway.hello-web.workers.dev) 的 `/push` 接口。此仓库是经授权的独立副本，版本从 `1.0.2` 开始。
+LSPosed 短信转发模块，收到短信后 POST 到 [cmcc-message-gateway](https://cmcc-message-gateway.hello-web.workers.dev) 的 `/push` 接口。此仓库是经授权的独立副本。
 
 原项目 [xtjun/XposedForwardSms](https://github.com/xtjun/XposedForwardSms)（2021 年停更）在 LSPosed 2.x + 新 Android 上「能转发但一进设置页就闪退」，这里是重写版。
 
@@ -24,9 +24,13 @@ LSPosed 短信转发模块，收到短信后 POST 到 [cmcc-message-gateway](htt
 - **UI 用系统原生控件 + 代码构建**，不走 XML 布局和第三方主题。
 - **队列化转发**：使用单线程有界队列维持短信发送顺序；网络错误和服务端错误最多重试 3 次，避免每条短信都创建线程。
 - **本机状态通知**：可在设置页启用成功/失败提示；通知不包含短信正文，Android 13+ 需要授予通知权限。
+- **有限重试**：可关闭网络故障重试；开启时最多额外尝试两次，不绕过系统强停/省电策略，也不保证进程被杀后仍保留待发短信。
 - **多种安装包标签**：按最低 Android API 与通用/小米/一加配置输出 9 个 APK，品牌标签使用独立包名，便于分开启用和排查。
+- **本地通道配置**：保存通道名称、Bot Token、iLink 用户 ID 和标题模板；Bot Token 使用独立的应用私有配置文件，不放入 LSPosed 共享配置。
 
 > 小米/一加标签仅用于区分安装包和 LSPosed 配置，不代表已针对每个 ROM/机型做过实机验证或存在不同 Hook 实现。Root 本身不足以运行模块；还需兼容的 LSPosed 环境。Android 与 ROM 兼容性应以实际设备测试为准。
+>
+> 目前没有接入微信官方 ClawBot/iLink 配对 API；“扫码绑定”按钮会说明此限制，不会伪造二维码或向非官方服务发送 Token。Root 数据库补偿、绕过强停、Accessibility 心跳和 system_server 保活钩子不在本项目支持范围内。
 
 ## 安装
 

@@ -9,6 +9,7 @@ public final class Const {
     }
 
     public static final String PKG = BuildConfig.APPLICATION_ID;
+    public static final String CHANNEL_PREFS_NAME = "channel_settings";
 
     /** SharedPreferences 文件名必须等于 包名 + "_preferences"，
      *  LSPosed 的 xposedsharedprefs 机制只认这个默认文件名。 */
@@ -35,6 +36,11 @@ public final class Const {
     public static final String K_FILTER_KEYWORDS = "fw_filter_keywords";
     public static final String K_FILTER_BLOCK = "fw_filter_block";
     public static final String K_NOTIFY_ENABLE = "fw_notify_enable";
+    public static final String K_RETRY_ENABLE = "fw_retry_enable";
+    public static final String K_CHANNEL_NAME = "channel_name";
+    public static final String K_CHANNEL_BOT_TOKEN = "channel_bot_token";
+    public static final String K_CHANNEL_ILINK_USER_ID = "channel_ilink_user_id";
+    public static final String K_CHANNEL_TITLE_TEMPLATE = "channel_title_template";
     public static final String K_INITED = "fw_inited";
 
     public static final String ACTION_FORWARD_STATUS = "com.xiguan.smsfw.FORWARD_STATUS";
